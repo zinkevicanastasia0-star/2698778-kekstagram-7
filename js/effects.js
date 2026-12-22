@@ -1,5 +1,6 @@
 const DEFAULT_EFFECT = 'none';
 
+
 const uploadForm = document.querySelector('.img-upload__form');
 const effectsList = uploadForm.querySelector('.effects__list');
 const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
