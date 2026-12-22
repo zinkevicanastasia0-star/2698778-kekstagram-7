@@ -1,50 +1,46 @@
 import { debounce, shuffleArray } from './util.js';
-import { renderPictures, clearPictures } from './gallery.js';
+import { renderPictures, clearPictures, getPhotos } from './gallery.js';
 
 const COUNT_OF_FILTER = 10;
 const ACTIVE_CLASS = 'img-filters__button--active';
+const RERENDER_DELAY = 500;
 
 const imgFilters = document.querySelector('.img-filters');
 const imgFiltersForm = imgFilters.querySelector('.img-filters__form');
 
-const getRandomPhotos = (photos) => shuffleArray(photos).slice(0, COUNT_OF_FILTER);
+let activeButton = imgFiltersForm.querySelector(`.${ACTIVE_CLASS}`);
 
-const getDiscussedPhotos = (photos) =>
-  photos.slice().sort((a, b) => b.comments.length - a.comments.length);
+const availableFilters = {
+  'filter-default': () => getPhotos().slice(),
+  'filter-random': () => shuffleArray(getPhotos()).slice(0, COUNT_OF_FILTER),
+  'filter-discussed': () => getPhotos().slice().sort((firstElement, secondElement) => secondElement.comments.length - firstElement.comments.length)
+};
 
-const applyFilter = (photos, filterId) => {
-  let filtered = photos;
+const isButton = (evt) => evt.target.tagName === 'BUTTON';
 
-  if (filterId === 'filter-random') {
-    filtered = getRandomPhotos(photos);
-  } else if (filterId === 'filter-discussed') {
-    filtered = getDiscussedPhotos(photos);
+const onImgFiltersFormClick = debounce((evt) => {
+  if (isButton(evt)) {
+    clearPictures();
+    renderPictures(availableFilters[evt.target.id]());
+  }
+}, RERENDER_DELAY);
+
+const updateActiveButton = (evt) => {
+  if (!isButton(evt)) {
+    return;
   }
 
-  clearPictures();
-  renderPictures(filtered);
+  if (activeButton) {
+    activeButton.classList.remove(ACTIVE_CLASS);
+  }
+
+  evt.target.classList.add(ACTIVE_CLASS);
+  activeButton = evt.target;
 };
 
-const initFilters = (photos) => {
-  const debouncedApply = debounce((filterId) => applyFilter(photos, filterId), 500);
-
-  const onFiltersFormClick = (evt) => {
-    const button = evt.target.closest('.img-filters__button');
-    if (!button) {
-      return;
-    }
-
-    const activeButton = imgFiltersForm.querySelector(`.${ACTIVE_CLASS}`);
-    if (activeButton) {
-      activeButton.classList.remove(ACTIVE_CLASS);
-    }
-
-    button.classList.add(ACTIVE_CLASS);
-
-    debouncedApply(button.id);
-  };
-
-  imgFiltersForm.addEventListener('click', onFiltersFormClick);
+const onFiltersClick = (evt) => {
+  updateActiveButton(evt);
+  onImgFiltersFormClick(evt);
 };
 
-export { initFilters };
+imgFiltersForm.addEventListener('click', onFiltersClick);
