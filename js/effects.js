@@ -59,7 +59,7 @@ noUiSlider.create(effectSliderValue, {
 });
 
 const onEffectUpdate = () => {
-  const value = effectSliderValue.noUiSlider.get();
+  const value = Number(effectSliderValue.noUiSlider.get());
   effectLevelValue.value = value;
 
   if (activeEffect !== DEFAULT_EFFECT) {
